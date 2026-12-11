@@ -91,4 +91,9 @@ urlpatterns = [
     # 操作日志
     path("logs/", perm("logs")(views.log_page), name="log_page"),
     path("api/logs/", perm("logs")(views.log_list), name="log_list"),
+
+    # 类视图与通用视图（实验四：视图使用）
+    path("class/vehicles/", views.VehicleListView.as_view(), name="vehicle_list_view"),
+    path("class/records/<int:pk>/", views.RecordDetailView.as_view(), name="record_detail_view"),
+    path("class/records/<int:pk>/print/", views.record_print, name="record_print"),
 ]

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}打印凭条 #{{ record.id }} · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-1">出场凭条 · 函数视图 + @login_required</h4>
+    <div class="text-muted small">未登录访问会先跳转登录页，登录成功后自动回到本页</div>
+  </div>
+  <button class="btn btn-light btn-sm" onclick="window.print()">打印</button>
+</div>
+
+<div class="card mx-auto" style="max-width:420px">
+  <div class="card-body">
+    <h6 class="text-center mb-3">停车出场凭条</h6>
+    <table class="table table-sm mb-0">
+      <tbody>
+        <tr><th class="text-muted">车牌</th><td class="text-end">{{ record.plate_no }}</td></tr>
+        <tr><th class="text-muted">入场</th><td class="text-end">{{ record.entry_time|date:"Y-m-d H:i" }}</td></tr>
+        <tr><th class="text-muted">出场</th><td class="text-end">{{ record.exit_time|date:"Y-m-d H:i"|default:"—" }}</td></tr>
+        <tr><th class="text-muted">时长</th><td class="text-end">{{ record.duration_minutes|default:"—" }} 分钟</td></tr>
+        <tr><th class="text-muted">金额</th><td class="text-end fw-bold">￥{{ record.amount }}</td></tr>
+      </tbody>
+    </table>
+    <hr>
+    <div class="small text-muted">
+      请求信息（request 对象）：<br>
+      IP：{{ client_ip }}<br>
+      是否 AJAX：{{ is_ajax|yesno:"是,否" }}
+    </div>
+  </div>
+</div>
+{% endblock %}

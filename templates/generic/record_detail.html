@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}记录 #{{ record.id }} · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-1">停车记录详情 · DetailView</h4>
+    <div class="text-muted small">记录 #{{ record.id }}，由 RecordDetailView 按主键取单条对象</div>
+  </div>
+  <a class="btn btn-light btn-sm" href="{% url 'parking:record_page' %}">返回列表</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tbody>
+            <tr><th class="text-muted" style="width:130px">车牌号</th><td class="fw-semibold">{{ record.plate_no }}</td></tr>
+            <tr><th class="text-muted">状态</th><td>{{ record.get_status_display }}</td></tr>
+            <tr><th class="text-muted">入场时间</th><td>{{ record.entry_time|date:"Y-m-d H:i:s" }}</td></tr>
+            <tr><th class="text-muted">出场时间</th><td>{{ record.exit_time|date:"Y-m-d H:i:s"|default:"—" }}</td></tr>
+            <tr><th class="text-muted">停车时长</th><td>{{ record.duration_minutes|default:"—" }} 分钟</td></tr>
+            <tr><th class="text-muted">车位</th><td>{{ record.space.code|default:"—" }}</td></tr>
+            <tr><th class="text-muted">计费规则</th><td>{{ record.rule_name|default:"未绑定" }}</td></tr>
+            <tr><th class="text-muted">应收金额</th><td class="fw-bold text-danger">￥{{ record.amount }}</td></tr>
+            <tr><th class="text-muted">入场来源</th><td>{{ record.get_entry_source_display|default:record.entry_source }}</td></tr>
+            <tr><th class="text-muted">操作员</th><td>{{ record.operator.username|default:"系统自动" }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-body">
+        <h6 class="mb-2">计费明细</h6>
+        <p class="mb-0 small text-muted" style="white-space:pre-wrap">{{ record.billing_detail|default:"无" }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-body">
+        <h6 class="mb-2">分日台账（当日累计封顶）</h6>
+        <table class="table table-sm mb-0">
+          <thead><tr><th>日期</th><th>分钟</th><th class="text-end">金额</th></tr></thead>
+          <tbody>
+          {% for d in day_fees %}
+            <tr><td>{{ d.day|date:"Y-m-d" }}</td><td>{{ d.minutes }}</td><td class="text-end">￥{{ d.amount }}</td></tr>
+          {% empty %}
+            <tr><td colspan="3" class="text-muted small">无分日数据（未出场或月卡/免费）</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if record.entry_image %}
+    <div class="card mt-3">
+      <div class="card-body">
+        <h6 class="mb-2">入场抓拍</h6>
+        <img src="{{ record.entry_image.url }}" class="img-fluid rounded" alt="入场抓拍">
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

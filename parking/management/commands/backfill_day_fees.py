@@ -11,6 +11,8 @@
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from decimal import Decimal
+
 from parking.models import BillingRule, ParkingRecord, RecordDayFee
 from parking.services import _apply_daily_cap
 from utils.billing import calculate
@@ -49,6 +51,22 @@ class Command(BaseCommand):
                 continue
             _, _, rows = _apply_daily_cap(record.plate_no, calc["segments"],
                                           fee_rule.daily_cap, exclude_record=record)
+
+            # 历史账单的金额可能来自已停用的旧规则，重算结果与账单不一致时，
+            # 按比例把账单金额分摊到各天，保证台账合计 = 账单金额。
+            if record.amount is not None and rows:
+                total = sum(row["amount"] for row in rows)
+                if total and total != record.amount:
+                    factor = record.amount / total
+                    scaled = []
+                    for row in rows:
+                        scaled.append({**row, "amount": (row["amount"] * factor)
+                                       .quantize(Decimal("0.01"))})
+                    diff = record.amount - sum(r["amount"] for r in scaled)
+                    if scaled:
+                        scaled[-1]["amount"] += diff
+                    rows = scaled
+
             RecordDayFee.objects.bulk_create([
                 RecordDayFee(record=record, plate_no=record.plate_no, day=row["day"],
                              minutes=row["minutes"], amount=row["amount"])

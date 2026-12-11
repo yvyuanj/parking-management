@@ -1,6 +1,7 @@
 """视图包：按业务模块拆分。"""
 from . import (  # noqa: F401
-    anomaly, arrears, blacklist, card, dashboard, find, gate, record, rules, space, vehicle,
+    anomaly, arrears, blacklist, card, dashboard, find, gate, generic, record, rules, space,
+    vehicle,
 )
 from .anomaly import anomaly_handle, anomaly_list, anomaly_page, log_list, log_page
 from .arrears import arrears_list, arrears_page, arrears_settle
@@ -12,6 +13,7 @@ from .card import (
 from .dashboard import api_day_detail, api_stats, dashboard_page
 from .find import api_find, find_page
 from .gate import api_entry, api_exit, api_recognize, entry_page, exit_page
+from .generic import RecordDetailView, VehicleListView, record_print
 from .record import record_correct, record_export, record_list, record_page, record_void
 from .rules import rule_activate, rule_list, rule_page, rule_save
 from .space import space_list, space_page, space_toggle
@@ -26,6 +28,7 @@ __all__ = [
     "api_day_detail", "api_stats", "dashboard_page",
     "api_find", "find_page",
     "api_entry", "api_exit", "api_recognize", "entry_page", "exit_page",
+    "RecordDetailView", "VehicleListView", "record_print",
     "record_correct", "record_export", "record_list", "record_page", "record_void",
     "rule_activate", "rule_list", "rule_page", "rule_save",
     "space_list", "space_page", "space_toggle",

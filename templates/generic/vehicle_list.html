@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}车辆列表（类视图） · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-1">车辆列表 · ListView</h4>
+    <div class="text-muted small">由 VehicleListView 渲染，支持关键字搜索与分页（每页 10 条）</div>
+  </div>
+  <form class="d-flex gap-2" method="get">
+    <input class="form-control form-control-sm" name="q" value="{{ keyword }}"
+           placeholder="车牌 / 车主 / 手机号">
+    <button class="btn btn-primary btn-sm">搜索</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="text-muted small mb-2">共 {{ total }} 条记录，当前第 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} 页</div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>ID</th><th>车牌号</th><th>车主</th><th>手机号</th>
+            <th>车型</th><th>月卡</th><th>状态</th><th class="text-end">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for v in vehicles %}
+          <tr>
+            <td>{{ v.id }}</td>
+            <td class="fw-semibold">{{ v.plate_no }}</td>
+            <td>{{ v.owner_name }}</td>
+            <td>{{ v.phone }}</td>
+            <td>{{ v.get_vehicle_type_display }}</td>
+            <td>{% if v.has_valid_card %}<span class="badge bg-success">有效</span>{% else %}<span class="text-muted">无</span>{% endif %}</td>
+            <td>{% if v.is_blacklisted %}<span class="badge bg-danger">黑名单</span>{% else %}<span class="badge bg-secondary">{{ v.get_status_display }}</span>{% endif %}</td>
+            <td class="text-end">
+              {% for r in v.records.all|slice:":1" %}{% endfor %}
+              <a class="btn btn-sm btn-light" href="{% url 'parking:record_page' %}?plate={{ v.plate_no }}">查看记录</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-4">没有匹配的车辆</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if is_paginated %}
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        {% if page_obj.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if keyword %}&q={{ keyword }}{% endif %}">上一页</a></li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">上一页</span></li>
+        {% endif %}
+        {% for num in paginator.page_range %}
+          <li class="page-item {% if num == page_obj.number %}active{% endif %}">
+            <a class="page-link" href="?page={{ num }}{% if keyword %}&q={{ keyword }}{% endif %}">{{ num }}</a>
+          </li>
+        {% endfor %}
+        {% if page_obj.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if keyword %}&q={{ keyword }}{% endif %}">下一页</a></li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">下一页</span></li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
