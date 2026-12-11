@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}欠费逃费清单 · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <h4 class="mb-1">欠费逃费清单</h4>
+  <div class="text-muted small">欠费放行的车辆自动进黑名单；补缴后如无其它欠费会自动解除</div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card"><div class="card-body">
+    <div class="text-muted small">欠费笔数</div><div class="fs-4 fw-bold" id="totalCount">-</div>
+  </div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body">
+    <div class="text-muted small">欠费总额（元）</div><div class="fs-4 fw-bold text-danger" id="totalAmount">-</div>
+  </div></div></div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="toolbar mb-3">
+      <input class="form-control form-control-sm" id="searchInput" placeholder="车牌 / 车主">
+      <button class="btn btn-primary btn-sm" id="searchBtn">查询</button>
+      <button class="btn btn-light btn-sm" id="resetBtn">重置</button>
+      <span class="text-muted small ms-auto" id="totalText"></span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr><th>车牌号</th><th>车主</th><th>入场</th><th>出场</th><th>时长</th>
+            <th>欠费金额</th><th>黑名单</th><th class="text-end">操作</th></tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="8" class="text-center text-muted py-4">加载中…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="pagination"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/arrears.js' %}"></script>
+{% endblock %}

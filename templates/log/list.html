@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}操作日志 · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-1">操作日志</h4>
+    <div class="text-muted small">记录补录、作废、导入、规则变更等关键操作</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="toolbar mb-3">
+      <input class="form-control form-control-sm" id="searchInput" placeholder="动作 / 对象关键字">
+      <button class="btn btn-primary btn-sm" id="searchBtn">查询</button>
+      <button class="btn btn-light btn-sm" id="resetBtn">重置</button>
+      <span class="text-muted small ms-auto" id="totalText"></span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>明细</th><th>IP</th></tr></thead>
+        <tbody id="tableBody">
+          <tr><td colspan="6" class="text-center text-muted py-4">加载中…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="pagination"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/log.js' %}"></script>
+{% endblock %}

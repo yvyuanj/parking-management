@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}车辆档案 · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-1">车辆档案</h4>
+    <div class="text-muted small">维护车牌、车主与车型信息，支持关键字搜索与分页</div>
+  </div>
+  <button class="btn btn-primary" id="addBtn">+ 新增车辆</button>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="toolbar mb-3">
+      <input class="form-control form-control-sm" id="searchInput"
+             placeholder="车牌 / 车主 / 手机号">
+      <button class="btn btn-primary btn-sm" id="searchBtn">搜索</button>
+      <button class="btn btn-light btn-sm" id="resetBtn">重置</button>
+      <span class="text-muted small ms-auto" id="totalText"></span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>车牌号</th><th>车主</th><th>手机号</th><th>车型</th>
+            <th>月卡</th><th>照片</th><th>状态</th><th class="text-end">操作</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="8" class="text-center text-muted py-4">加载中…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="pagination"></div>
+  </div>
+</div>
+
+<div class="modal fade" id="vehicleModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="vehicleForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalTitle">新增车辆</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="id" id="vehicleId">
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">车牌号 <span class="text-danger">*</span></label>
+              <input class="form-control text-uppercase" name="plate_no" id="plateNo" maxlength="8"
+                     placeholder="川A12345" required>
+              <div class="form-text" id="plateHint">支持新能源 6 位车牌</div>
+            </div>
+            <div class="col-6">
+              <label class="form-label">车主 <span class="text-danger">*</span></label>
+              <input class="form-control" name="owner_name" placeholder="姓名" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label">手机号 <span class="text-danger">*</span></label>
+              <input class="form-control" name="phone" maxlength="11" placeholder="11 位手机号" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label">车型</label>
+              <select class="form-select" name="vehicle_type">
+                <option value="small">小型车</option>
+                <option value="middle">中型车</option>
+                <option value="large">大型车</option>
+                <option value="new_energy">新能源车</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">状态</label>
+              <select class="form-select" name="status">
+                <option value="active">正常</option>
+                <option value="disabled">停用</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">车辆照片</label>
+              <input type="file" class="form-control" name="photo" accept="image/*">
+              <div class="form-text" id="photoHint"></div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">备注</label>
+              <input class="form-control" name="remark" maxlength="200" placeholder="选填">
+            </div>
+            <div class="col-12"><hr class="my-1"><div class="text-muted small">名单与免费</div></div>
+            <div class="col-6">
+              <label class="form-label">免费类型</label>
+              <select class="form-select" name="free_type">
+                <option value="none">正常收费</option>
+                <option value="principal">校长用车</option>
+                <option value="leader">领导视察</option>
+                <option value="staff">教职工</option>
+                <option value="other">其他免费</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">免费说明</label>
+              <input class="form-control" name="free_reason" maxlength="200" placeholder="如：校长公务用车">
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="is_blacklisted" value="1" id="blackCheck">
+                <label class="form-check-label" for="blackCheck">加入黑名单（入场拦截）</label>
+              </div>
+              <input class="form-control mt-2" name="blacklist_reason" maxlength="200"
+                     placeholder="黑名单原因，如：欠费逃费">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/vehicle.js' %}"></script>
+{% endblock %}

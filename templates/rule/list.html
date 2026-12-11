@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}计费规则 · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-1">计费规则</h4>
+    <div class="text-muted small" id="activeRuleText">加载中…</div>
+    <div class="text-muted small">规则按生效时间版本化：被账单引用的规则不会被覆盖，改价会生成新版本，历史账单仍指向原规则</div>
+  </div>
+  <button class="btn btn-primary" id="addBtn">+ 新增规则版本</button>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr><th>名称</th><th>版本</th><th>生效时间</th><th>免费时长</th><th>首段</th><th>后续单价</th>
+            <th>单日封顶</th><th>已引用</th><th>状态</th><th class="text-end">操作</th></tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="10" class="text-center text-muted py-4">加载中…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="ruleModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="ruleForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalTitle">新增计费规则</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="id" id="ruleId">
+          <div class="mb-3">
+            <label class="form-label">规则名称</label>
+            <input class="form-control" name="name" value="默认规则" required>
+          </div>
+          <div class="row g-3 mb-1">
+            <div class="col-6">
+              <label class="form-label">版本号</label>
+              <input class="form-control" name="version" placeholder="留空自动生成，如 v2">
+            </div>
+            <div class="col-6">
+              <label class="form-label">生效时间</label>
+              <input type="datetime-local" class="form-control" name="effective_from" id="effectiveFrom">
+            </div>
+          </div>
+          <div class="alert alert-warning py-2 small d-none" id="versionTip">
+            该规则已被历史账单引用，保存将生成新版本，原规则保持不变。
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">免费时长(分钟)</label>
+              <input type="number" min="0" class="form-control" name="free_minutes" value="15">
+            </div>
+            <div class="col-6">
+              <label class="form-label">首段时长(分钟)</label>
+              <input type="number" min="1" class="form-control" name="first_period_minutes" value="60">
+            </div>
+            <div class="col-6">
+              <label class="form-label">首段价格(元)</label>
+              <input type="number" step="0.01" min="0" class="form-control" name="first_period_price" value="5.00">
+            </div>
+            <div class="col-6">
+              <label class="form-label">后续单价(元/小时)</label>
+              <input type="number" step="0.01" min="0" class="form-control" name="unit_price_per_hour" value="2.00">
+            </div>
+            <div class="col-6">
+              <label class="form-label">计费单位(分钟)</label>
+              <input type="number" min="1" class="form-control" name="unit_minutes" value="15">
+            </div>
+            <div class="col-6">
+              <label class="form-label">单日封顶(元)</label>
+              <input type="number" step="0.01" min="0" class="form-control" name="daily_cap" value="30.00">
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="is_active" id="isActive" checked>
+                <label class="form-check-label" for="isActive">启用该规则（启用后其他规则自动停用）</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/rule.js' %}"></script>
+{% endblock %}

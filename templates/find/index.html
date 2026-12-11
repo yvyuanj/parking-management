@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}反向寻车 · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <h4 class="mb-1">反向寻车</h4>
+  <div class="text-muted small">输入车牌，查车辆当前停放车位、入场时间与最近出场记录</div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <form id="findForm" class="d-flex gap-2 flex-wrap">
+      <input class="form-control" id="plateInput" style="max-width:320px" placeholder="请输入车牌号，如 川A58888">
+      <button class="btn btn-primary" type="submit">查询位置</button>
+    </form>
+  </div>
+</div>
+
+<div id="resultBox"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/find.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}卡管理 · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-1">卡管理（周卡 / 月卡 / 季卡 / 年卡）</h4>
+    <div class="text-muted small">有效期内车辆出场自动免收停车费；到期前 {{ expiring_days }} 天会在列表中高亮</div>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <button class="btn btn-outline-danger" id="remindBtn">推送到期提醒</button>
+    <button class="btn btn-outline-primary" id="importBtn">Excel 批量导入</button>
+    <button class="btn btn-primary" id="addBtn">+ 新增卡</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="toolbar mb-3">
+      <input class="form-control form-control-sm" id="searchInput" placeholder="车牌 / 车主">
+      <select class="form-select form-select-sm" id="typeSelect">
+        <option value="">全部类型</option>
+        {% for code, label in card_types %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+      </select>
+      <select class="form-select form-select-sm" id="stateSelect">
+        <option value="">全部状态</option>
+        <option value="valid">生效中</option>
+        <option value="expiring">即将到期</option>
+        <option value="expired">已过期</option>
+        <option value="void">已作废</option>
+      </select>
+      <button class="btn btn-primary btn-sm" id="searchBtn">查询</button>
+      <button class="btn btn-light btn-sm" id="resetBtn">重置</button>
+      <span class="text-muted small ms-auto" id="totalText"></span>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+      <span class="small text-muted">已选 <b id="selectedCount">0</b> 张</span>
+      <button class="btn btn-success btn-sm" id="renewBtn" disabled>批量续费</button>
+      <button class="btn btn-warning btn-sm" id="extendBtn" disabled>批量延期</button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th style="width:36px"><input type="checkbox" class="form-check-input" id="checkAll"></th>
+            <th>车牌号</th><th>车主</th><th>类型</th><th>生效日期</th><th>到期日期</th>
+            <th>金额</th><th>剩余天数</th><th>状态</th><th class="text-end">操作</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="10" class="text-center text-muted py-4">加载中…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="pagination"></div>
+  </div>
+</div>
+
+<div class="modal fade" id="cardModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="cardForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalTitle">新增卡</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="id" id="cardId">
+          <div class="mb-3">
+            <label class="form-label">车辆 <span class="text-danger">*</span></label>
+            <select class="form-select" name="vehicle" id="vehicleSelect" required></select>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">卡类型 <span class="text-danger">*</span></label>
+              <select class="form-select" name="card_type" id="cardType">
+                {% for code, label in card_types %}
+                <option value="{{ code }}" {% if code == 'month' %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">金额(元)</label>
+              <input type="number" step="0.01" min="0" class="form-control" name="amount" value="300">
+            </div>
+            <div class="col-6">
+              <label class="form-label">生效日期 <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" name="start_date" id="startDate" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label">到期日期 <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" name="end_date" id="endDate" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label">状态</label>
+              <select class="form-select" name="status">
+                <option value="active">生效中</option>
+                <option value="void">已作废</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">备注</label>
+              <input class="form-control" name="remark" maxlength="200" placeholder="选填">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="renewModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <form id="renewForm">
+        <div class="modal-header">
+          <h5 class="modal-title">批量续费</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted mb-3">按所选卡的类型各续一个周期；新周期从原到期日次日开始。</p>
+          <div class="mb-2">
+            <label class="form-label">统一类型（可选）</label>
+            <select class="form-select form-select-sm" name="card_type" id="renewType">
+              <option value="">跟随原卡类型</option>
+              {% for code, label in card_types %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">或指定天数（可选）</label>
+            <input type="number" min="1" class="form-control form-control-sm" name="days" placeholder="如 30">
+          </div>
+          <div>
+            <label class="form-label">每张金额（可选）</label>
+            <input type="number" step="0.01" min="0" class="form-control form-control-sm" name="amount" placeholder="不填沿用原金额">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-success btn-sm">确认续费</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="extendModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <form id="extendForm">
+        <div class="modal-header">
+          <h5 class="modal-title">批量延期</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted mb-3">在原到期日基础上顺延；已过期的卡从今天起算。</p>
+          <label class="form-label">延期天数 <span class="text-danger">*</span></label>
+          <input type="number" min="1" class="form-control" name="days" value="7" required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-warning btn-sm">确认延期</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="importModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="importForm">
+        <div class="modal-header">
+          <h5 class="modal-title">Excel 批量导入卡</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted">
+            模板列：车牌号、生效日期、到期日期、金额、备注。日期建议使用 YYYY-MM-DD。
+            车辆已存在有效期内的卡时将自动跳过。
+          </p>
+          <a class="btn btn-outline-secondary btn-sm mb-3" href="{% url 'parking:card_template' %}">下载导入模板</a>
+          <input type="file" class="form-control" name="file" accept=".xlsx" required>
+          <div class="mt-3 d-none" id="importResult"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">关闭</button>
+          <button type="submit" class="btn btn-primary" id="importSubmitBtn">开始导入</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/card.js' %}"></script>
+{% endblock %}

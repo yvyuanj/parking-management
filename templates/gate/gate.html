@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if mode == 'entry' %}车辆入场{% else %}车辆出场{% endif %} · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-1">{% if mode == 'entry' %}车辆入场{% else %}车辆出场结算{% endif %}</h4>
+    <div class="text-muted small">
+      当前在场 <strong>{{ occupied }}</strong> / {{ lot.total_spaces|default:0 }} 个车位 ·
+      今日入场 {{ today_entries }} 辆 · 今日出场 {{ today_exits }} 辆
+    </div>
+  </div>
+  <div class="text-muted small text-end">识别置信度阈值 {{ min_confidence }}，低于阈值请人工核对车牌</div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>入口抓拍{% if mode == 'exit' %}（出口）{% endif %}</span>
+        <span class="badge badge-soft" id="cameraState">摄像头未开启</span>
+      </div>
+      <div class="card-body">
+        <div class="camera-panel mb-3" id="cameraPanel">
+          <video id="video" autoplay playsinline muted class="d-none"></video>
+          <img id="shot" class="shot d-none" alt="抓拍预览">
+          <div class="camera-placeholder" id="cameraPlaceholder">
+            <div class="mb-2" style="font-size:2rem;">📷</div>
+            点击「开启摄像头」调用本机摄像头<br>
+            <span class="small">需通过 127.0.0.1 访问；也可直接上传抓拍照片</span>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-primary btn-sm" id="openCameraBtn">开启摄像头</button>
+          <button class="btn btn-success btn-sm" id="captureBtn" disabled>抓拍并识别</button>
+          <button class="btn btn-outline-secondary btn-sm" id="retakeBtn" disabled>重新拍照</button>
+          <label class="btn btn-outline-primary btn-sm mb-0">
+            上传图片识别
+            <input type="file" id="fileInput" accept="image/*" hidden>
+          </label>
+          <span class="text-muted small" id="elapsedText"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header d-flex justify-content-between">
+        <span>最近通行记录</span>
+        <a class="small" href="{% url 'parking:record_page' %}">查看全部</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>车牌</th><th>入场</th><th>出场</th><th>金额</th><th>状态</th></tr></thead>
+          <tbody id="recentBody"><tr><td colspan="5" class="text-center text-muted py-3">加载中…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">识别结果与确认</div>
+      <div class="card-body">
+        <div class="text-center mb-3">
+          <div class="text-muted small mb-1">识别车牌</div>
+          <div class="result-plate" id="plateText">— — —</div>
+          <div class="progress mt-2" style="height: 6px;">
+            <div class="progress-bar bg-success" id="confidenceBar" style="width: 0%"></div>
+          </div>
+          <div class="text-muted small mt-1">置信度 <span id="confidenceText">0.00</span></div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small mb-1">车牌号（识别不准可直接修改，修改后按人工录入记录）</label>
+          <input class="form-control form-control-lg text-uppercase plate" id="plateInput" maxlength="8"
+                 placeholder="如 川A12345">
+          <div class="invalid-feedback" id="plateError"></div>
+        </div>
+
+        <div class="mb-3 d-none" id="entryTimeBox">
+          <label class="form-label small mb-1">补录入场时间（无入场记录时填写）</label>
+          <input type="datetime-local" class="form-control" id="entryTimeInput">
+        </div>
+
+        <div class="alert alert-warning py-2 small d-none" id="lowConfidenceTip">
+          识别置信度偏低，请核对车牌后再提交，记录将标记为人工录入。
+        </div>
+
+        {% if mode == 'exit' %}
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="unpaidBox">
+          <label class="form-check-label small text-danger" for="unpaidBox">
+            欠费放行（账单记为欠费，车辆自动进黑名单）
+          </label>
+        </div>
+        {% endif %}
+
+        <button class="btn btn-primary w-100 py-2" id="submitBtn" disabled>
+          {% if mode == 'entry' %}确认进场{% else %}确认出场并结算{% endif %}
+        </button>
+
+        <div class="mt-3 d-none" id="resultBox">
+          <hr>
+          <div class="text-center">
+            <div class="text-muted small" id="resultTitle">处理成功</div>
+            {% if mode == 'exit' %}
+              <div class="amount" id="resultAmount">0.00 <small>元</small></div>
+              <div class="small text-muted" id="resultDuration"></div>
+            {% else %}
+              <div class="h5 mt-2 text-success" id="resultAmount">进场成功</div>
+            {% endif %}
+          </div>
+          <div class="small text-muted mt-2" id="billingDetail"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header">当前计费规则</div>
+      <div class="card-body small text-muted">{{ rule_text }}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.GATE_MODE = "{{ mode }}";
+  window.SERVER_NOW = "{{ server_now|default:'' }}";
+  window.MIN_CONFIDENCE = parseFloat("{{ min_confidence|default:0.7 }}");
+</script>
+<script src="{% static 'js/gate.js' %}"></script>
+{% endblock %}

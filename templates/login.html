@@ -1,0 +1,100 @@
+{% load static %}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · 智慧停车管理系统</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="login-page">
+{% csrf_token %}
+<div class="login-card">
+  <div class="text-center mb-4">
+    <img src="{% static 'img/logo.svg' %}" width="54" height="54" alt="logo">
+    <h1 class="mt-3 mb-1">智慧停车管理系统</h1>
+    <p class="text-muted small mb-0">校园 / 园区停车场一体化管理平台</p>
+  </div>
+
+  <form id="loginForm" novalidate>
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="mb-3">
+      <label class="form-label" for="username">用户名</label>
+      <input class="form-control" id="username" name="username" autocomplete="username"
+             placeholder="请输入用户名" required autofocus>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="password">密码</label>
+      <input class="form-control" type="password" id="password" name="password"
+             autocomplete="current-password" placeholder="请输入密码" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="captcha">验证码</label>
+      <div class="input-group">
+        <input class="form-control" id="captcha" name="captcha" maxlength="4"
+               placeholder="4 位验证码" autocomplete="off" required>
+        <img id="captchaImg" class="captcha-img ms-2" src="{% url 'accounts:captcha' %}"
+             alt="验证码" title="点击刷新">
+      </div>
+      <div class="form-text">看不清？点击图片刷新</div>
+    </div>
+    <div class="alert alert-danger py-2 d-none" id="loginError" role="alert"></div>
+    <button class="btn btn-primary w-100 py-2" type="submit" id="loginBtn">登录系统</button>
+  </form>
+
+  <div class="mt-4 pt-3 border-top small text-muted">
+    <div>演示账号：管理员 <code>admin / admin123</code></div>
+    <div class="mt-1">收费员 <code>cashier / user123</code></div>
+  </div>
+</div>
+
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script>
+  const img = document.getElementById('captchaImg');
+  const form = document.getElementById('loginForm');
+  const errorBox = document.getElementById('loginError');
+  const btn = document.getElementById('loginBtn');
+
+  function refreshCaptcha() {
+    img.src = "{% url 'accounts:captcha' %}?t=" + Date.now();
+  }
+  img.addEventListener('click', refreshCaptcha);
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.classList.remove('d-none');
+  }
+
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    errorBox.classList.add('d-none');
+    btn.disabled = true;
+    btn.textContent = '登录中…';
+    try {
+      const response = await fetch("{% url 'accounts:login' %}", {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRFToken': (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || ''
+        },
+        body: new FormData(form)
+      });
+      const payload = await response.json();
+      if (payload.status) {
+        window.location.href = payload.data.redirect || '/';
+        return;
+      }
+      showError(payload.error || '登录失败');
+      refreshCaptcha();
+      document.getElementById('captcha').value = '';
+    } catch (err) {
+      showError('网络异常，请稍后重试');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '登录系统';
+    }
+  });
+</script>
+</body>
+</html>

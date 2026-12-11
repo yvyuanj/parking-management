@@ -1,0 +1,113 @@
+{% load static %}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block styles %}{% endblock %}
+</head>
+<body>
+{% csrf_token %}
+<nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top">
+  <div class="container-fluid px-3">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'parking:dashboard' %}">
+      <img src="{% static 'img/logo.svg' %}" alt="logo" width="30" height="30">
+      <span>智慧停车管理系统</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        {% if perms.dashboard %}<li class="nav-item"><a class="nav-link {% if active == 'dashboard' %}active{% endif %}" href="{% url 'parking:dashboard' %}">数据看板</a></li>{% endif %}
+        {% if perms.gate %}
+        <li class="nav-item"><a class="nav-link {% if active == 'entry' %}active{% endif %}" href="{% url 'parking:entry_page' %}">车辆入场</a></li>
+        <li class="nav-item"><a class="nav-link {% if active == 'exit' %}active{% endif %}" href="{% url 'parking:exit_page' %}">车辆出场</a></li>
+        {% endif %}
+        {% if perms.records %}<li class="nav-item"><a class="nav-link {% if active == 'record' %}active{% endif %}" href="{% url 'parking:record_page' %}">停车记录</a></li>{% endif %}
+        {% if perms.find %}<li class="nav-item"><a class="nav-link {% if active == 'find' %}active{% endif %}" href="{% url 'parking:find_page' %}">反向寻车</a></li>{% endif %}
+        {% if perms.cards %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {% if active == 'card' or active == 'vehicle' or active == 'space' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown">档案管理</a>
+          <ul class="dropdown-menu">
+            {% if perms.vehicles %}<li><a class="dropdown-item" href="{% url 'parking:vehicle_page' %}">车辆档案</a></li>{% endif %}
+            <li><a class="dropdown-item" href="{% url 'parking:card_page' %}">卡管理</a></li>
+            {% if perms.spaces %}<li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'parking:space_page' %}">车位图</a></li>{% endif %}
+          </ul>
+        </li>
+        {% endif %}
+        {% if perms.anomaly %}<li class="nav-item"><a class="nav-link {% if active == 'anomaly' %}active{% endif %}" href="{% url 'parking:anomaly_page' %}">异常台账</a></li>{% endif %}
+        {% if perms.blacklist %}<li class="nav-item"><a class="nav-link {% if active == 'blacklist' %}active{% endif %}" href="{% url 'parking:blacklist_page' %}">黑白名单</a></li>{% endif %}
+        {% if perms.arrears %}<li class="nav-item"><a class="nav-link {% if active == 'arrears' %}active{% endif %}" href="{% url 'parking:arrears_page' %}">欠费清单</a></li>{% endif %}
+        {% if perms.rules or perms.logs or perms.users %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {% if active == 'rule' or active == 'log' or active == 'user' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown">系统设置</a>
+          <ul class="dropdown-menu">
+            {% if perms.rules %}<li><a class="dropdown-item" href="{% url 'parking:rule_page' %}">计费规则</a></li>{% endif %}
+            {% if perms.logs %}<li><a class="dropdown-item" href="{% url 'parking:log_page' %}">操作日志</a></li>{% endif %}
+            {% if perms.users %}<li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'accounts:user_page' %}">用户与权限</a></li>{% endif %}
+          </ul>
+        </li>
+        {% endif %}
+      </ul>
+      <div class="d-flex align-items-center gap-2 text-white">
+        {% if perms.messages %}
+        <a class="nav-link position-relative" href="{% url 'accounts:message_page' %}" title="消息中心">
+          消息
+          {% if unread_messages %}<span class="badge rounded-pill bg-danger">{{ unread_messages }}</span>{% endif %}
+        </a>
+        {% endif %}
+        {% if current_lot %}<span class="badge bg-light text-dark">{{ current_lot.name }} · {{ current_lot.occupied_count }}/{{ current_lot.total_spaces }}</span>{% endif %}
+        <div class="dropdown">
+          <a class="nav-link dropdown-toggle d-inline-block" href="#" data-bs-toggle="dropdown">
+            {{ user.username }} <span class="badge badge-soft ms-1">{{ current_role }}</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><span class="dropdown-item-text small text-muted">当前角色：{{ current_role }}</span></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}">退出登录</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="page-wrap">
+  <div class="container-fluid px-3 px-lg-4">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<footer class="app-footer">
+  {{ site_name }} · Django 4.2 + MySQL 8.0 · 离线可运行版本
+</footer>
+
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toastHolder"></div>
+
+<div class="modal fade" id="confirmModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">请确认</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body confirm-message"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-danger btn-sm" data-confirm-ok>确定</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/common.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

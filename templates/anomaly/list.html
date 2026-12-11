@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}异常台账 · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-1">异常台账</h4>
+    <div class="text-muted small">无入场记录、重复入场、超时未出场、识别低置信、车位已满</div>
+  </div>
+  <span class="badge badge-anomaly fs-6" id="pendingBadge">待处理 0 条</span>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="toolbar mb-3">
+      <input class="form-control form-control-sm" id="plateInput" placeholder="车牌号">
+      <select class="form-select form-select-sm" id="typeSelect">
+        <option value="">全部类型</option>
+        {% for value, label in type_choices %}
+        <option value="{{ value }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+      <select class="form-select form-select-sm" id="stateSelect">
+        <option value="">全部状态</option>
+        <option value="0">待处理</option>
+        <option value="1">已处理</option>
+      </select>
+      <button class="btn btn-primary btn-sm" id="searchBtn">查询</button>
+      <button class="btn btn-light btn-sm" id="resetBtn">重置</button>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr><th>车牌号</th><th>异常类型</th><th>说明</th><th>发生时间</th>
+            <th>状态</th><th>处理人</th><th>处理时间</th><th class="text-end">操作</th></tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="8" class="text-center text-muted py-4">加载中…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="pagination"></div>
+  </div>
+</div>
+
+<div class="modal fade" id="handleModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="handleForm">
+        <div class="modal-header">
+          <h5 class="modal-title">处理异常</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="anomalyId">
+          <div class="alert alert-light border small" id="anomalyInfo"></div>
+          <label class="form-label">处理说明</label>
+          <textarea class="form-control" id="handleNote" rows="3" maxlength="200"
+                    placeholder="如：已电话联系车主 / 已人工补录 / 已放行"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary">标记已处理</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/anomaly.js' %}"></script>
+{% endblock %}

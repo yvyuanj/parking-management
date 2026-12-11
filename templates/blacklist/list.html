@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}黑白名单与免费用车 · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-1">黑白名单与免费用车</h4>
+    <div class="text-muted small">黑名单车辆入场会被拦截并记异常；免费车辆出场不计费</div>
+  </div>
+  <button class="btn btn-danger" id="addBlackBtn">+ 快速拉黑</button>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="toolbar mb-3">
+      <input class="form-control form-control-sm" id="searchInput" placeholder="车牌 / 车主">
+      <select class="form-select form-select-sm" id="kindSelect">
+        <option value="">全部车辆</option>
+        <option value="black">仅黑名单</option>
+        <option value="free">仅免费车辆</option>
+      </select>
+      <button class="btn btn-primary btn-sm" id="searchBtn">查询</button>
+      <button class="btn btn-light btn-sm" id="resetBtn">重置</button>
+      <span class="text-muted small ms-auto" id="totalText"></span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr><th>车牌号</th><th>车主</th><th>名单状态</th><th>黑名单原因</th>
+            <th>免费类型</th><th>免费说明</th><th class="text-end">操作</th></tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="7" class="text-center text-muted py-4">加载中…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="pagination"></div>
+  </div>
+</div>
+
+<div class="modal fade" id="editModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="editForm">
+        <div class="modal-header">
+          <h5 class="modal-title">设置名单 / 免费</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="id" id="vehicleId">
+          <div class="mb-2">车辆：<span id="plateText"></span></div>
+          <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" name="is_blacklisted" id="blackCheck" value="1">
+            <label class="form-check-label" for="blackCheck">加入黑名单（入场拦截）</label>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">黑名单原因</label>
+            <input class="form-control" name="blacklist_reason" maxlength="200" placeholder="如：欠费逃费、多次冲卡">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">免费类型</label>
+            <select class="form-select" name="free_type" id="freeType">
+              {% for code, label in free_types %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="form-label">免费说明</label>
+            <input class="form-control" name="free_reason" maxlength="200" placeholder="如：校长公务用车、视察领导车辆">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <form id="addForm">
+        <div class="modal-header">
+          <h5 class="modal-title">快速拉黑</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label">车牌号 <span class="text-danger">*</span></label>
+          <input class="form-control mb-3" name="plate_no" maxlength="16" required>
+          <label class="form-label">原因</label>
+          <input class="form-control" name="reason" maxlength="200" placeholder="默认：人工列入黑名单">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-danger btn-sm">拉黑</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/blacklist.js' %}"></script>
+{% endblock %}

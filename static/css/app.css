@@ -1,0 +1,262 @@
+/* 智慧停车管理系统 - 全局样式（配合本地 Bootstrap 5） */
+:root {
+  --brand-900: #0b2545;
+  --brand-700: #13315c;
+  --brand-500: #1b6ca8;
+  --brand-300: #4f9dd4;
+  --accent: #16c79a;
+  --bg: #f2f5f9;
+}
+
+body {
+  background: var(--bg);
+  font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+  color: #22303f;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-navbar {
+  background: linear-gradient(120deg, var(--brand-900), var(--brand-500));
+  box-shadow: 0 2px 12px rgba(11, 37, 69, .25);
+}
+
+.app-navbar .navbar-brand {
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.app-navbar .nav-link {
+  color: rgba(255, 255, 255, .82);
+  border-radius: .5rem;
+  padding: .45rem .8rem !important;
+  margin: 0 .1rem;
+  transition: background .18s, color .18s;
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link.active {
+  color: #fff;
+  background: rgba(255, 255, 255, .14);
+}
+
+.page-wrap {
+  flex: 1;
+  padding: 1.4rem 0 2.4rem;
+}
+
+.app-footer {
+  color: #8b9bb0;
+  font-size: .82rem;
+  padding: 1rem 0;
+  text-align: center;
+}
+
+.card {
+  border: none;
+  border-radius: .9rem;
+  box-shadow: 0 6px 24px rgba(19, 49, 92, .07);
+}
+
+.card-header {
+  background: transparent;
+  border-bottom: 1px solid #eef2f7;
+  font-weight: 600;
+  padding: .9rem 1.1rem;
+}
+
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  padding: 1.1rem 1.2rem;
+  height: 100%;
+}
+
+.stat-card .stat-label {
+  color: #7a8aa0;
+  font-size: .85rem;
+  margin-bottom: .35rem;
+}
+
+.stat-card .stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--brand-700);
+}
+
+.stat-card .stat-unit {
+  font-size: .85rem;
+  font-weight: 400;
+  color: #8b9bb0;
+  margin-left: .2rem;
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  right: -30px;
+  top: -30px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgba(27, 108, 168, .08);
+}
+
+.stat-card.accent .stat-value { color: #0f9d76; }
+.stat-card.warn .stat-value { color: #d97706; }
+
+.table > :not(caption) > * > * {
+  padding: .7rem .75rem;
+  vertical-align: middle;
+}
+
+.table thead th {
+  background: #f7fafd;
+  color: #5a6b80;
+  font-weight: 600;
+  font-size: .88rem;
+  white-space: nowrap;
+}
+
+.plate {
+  font-family: "Consolas", monospace;
+  font-weight: 700;
+  letter-spacing: .5px;
+  color: var(--brand-700);
+}
+
+.badge-soft {
+  background: #e8f1f9;
+  color: #1b6ca8;
+  font-weight: 500;
+}
+
+.badge-in { background: #e6f7f0; color: #0f9d76; }
+.badge-paid { background: #e8f1f9; color: #1b6ca8; }
+.badge-free { background: #fff4e5; color: #c2740a; }
+.badge-monthly { background: #f1e9ff; color: #7048c8; }
+.badge-anomaly { background: #fdeaea; color: #c0392b; }
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  align-items: center;
+}
+
+.toolbar .form-control,
+.toolbar .form-select {
+  max-width: 220px;
+}
+
+.empty-state {
+  text-align: center;
+  color: #9aa9bb;
+  padding: 2.4rem 0;
+}
+
+/* 进出场页面 */
+.camera-panel {
+  background: #0b1b2b;
+  border-radius: .9rem;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.camera-panel video,
+.camera-panel img.shot {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera-placeholder {
+  color: #6d8299;
+  text-align: center;
+  font-size: .9rem;
+}
+
+.result-plate {
+  font-family: "Consolas", monospace;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--brand-700);
+}
+
+.amount {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #c0392b;
+}
+
+.amount small { font-size: .9rem; color: #8494a8; }
+
+/* 车位图 */
+.space-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: .6rem;
+}
+
+.space-cell {
+  border-radius: .6rem;
+  padding: .7rem .4rem;
+  text-align: center;
+  font-size: .82rem;
+  border: 1px solid #e3eaf2;
+  background: #fff;
+}
+
+.space-cell .code { font-weight: 700; display: block; }
+
+.space-cell.free { background: #eefaf4; border-color: #b7e8d3; color: #0f7a5c; }
+.space-cell.used { background: #eaf1fb; border-color: #b9d0ef; color: #1b5fa8; }
+.space-cell.repair { background: #f5f5f7; border-color: #dcdfe6; color: #8b93a1; }
+
+.login-page {
+  min-height: 100vh;
+  background: radial-gradient(circle at 20% 20%, #1b6ca8 0%, #0b2545 55%, #061a30 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 1.1rem;
+  padding: 2rem;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+}
+
+.login-card h1 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--brand-700);
+}
+
+.captcha-img {
+  cursor: pointer;
+  height: 42px;
+  border: 1px solid #dee5ee;
+  border-radius: .4rem;
+  object-fit: cover;
+}
+
+.table-actions .btn { margin-right: .3rem; }
+
+.toast-container { z-index: 1080; }
+
+@media (max-width: 768px) {
+  .toolbar .form-control,
+  .toolbar .form-select { max-width: 100%; }
+  .stat-card .stat-value { font-size: 1.4rem; }
+}

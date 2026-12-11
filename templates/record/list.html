@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}停车记录 · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-1">停车记录</h4>
+    <div class="text-muted small">按车牌、状态与日期区间筛选，翻页保留筛选条件</div>
+  </div>
+  <div class="d-flex gap-2">
+    {% if is_admin_user %}
+    <button class="btn btn-outline-danger" id="voidBtn" disabled>批量作废</button>
+    <button class="btn btn-success" id="exportBtn">导出 Excel</button>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="toolbar mb-3">
+      <input class="form-control form-control-sm" id="plateInput" placeholder="车牌号">
+      <select class="form-select form-select-sm" id="statusSelect">
+        <option value="">全部状态</option>
+        {% for value, label in status_choices %}
+        <option value="{{ value }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+      <input type="date" class="form-control form-control-sm" id="startInput" title="入场开始日期">
+      <span class="text-muted">至</span>
+      <input type="date" class="form-control form-control-sm" id="endInput" title="入场结束日期">
+      <button class="btn btn-primary btn-sm" id="searchBtn">查询</button>
+      <button class="btn btn-light btn-sm" id="resetBtn">重置</button>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            {% if is_admin_user %}<th style="width:36px;"><input type="checkbox" id="checkAll"></th>{% endif %}
+            <th>车牌号</th><th>车主</th><th>入场时间</th><th>出场时间</th>
+            <th>时长</th><th>金额</th><th>状态</th><th>置信度</th><th>操作员</th>
+            <th class="text-end">操作</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="11" class="text-center text-muted py-4">加载中…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="pagination"></div>
+  </div>
+</div>
+
+<div class="modal fade" id="detailModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">停车详情</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.IS_ADMIN = {{ is_admin_user|yesno:"true,false" }};</script>
+<script src="{% static 'js/record.js' %}"></script>
+{% endblock %}
